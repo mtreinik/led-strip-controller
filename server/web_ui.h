@@ -9,7 +9,7 @@ const char INDEX_HTML[] = R"rawliteral(
   <title>LED Strip Controller</title>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="LED strip" />
+  <meta name="apple-mobile-web-app-title" content="LED Strip" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
     :root {
@@ -53,6 +53,9 @@ const char INDEX_HTML[] = R"rawliteral(
       letter-spacing: 0.06em;
       color: var(--muted);
       margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .grid {
@@ -103,6 +106,22 @@ const char INDEX_HTML[] = R"rawliteral(
       margin-bottom: 10px;
     }
 
+    .custom-color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .custom-color-row input[type="color"] {
+      width: 56px;
+      flex-shrink: 0;
+    }
+
+    .custom-color-row button {
+      flex: 1;
+    }
+
     .picker-group {
       flex: 1;
       display: flex;
@@ -119,6 +138,13 @@ const char INDEX_HTML[] = R"rawliteral(
       border-radius: 8px;
       background: none;
       padding: 2px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
@@ -156,12 +182,32 @@ const char INDEX_HTML[] = R"rawliteral(
       <button class="swatch" style="background:#ffffff; color:#111; text-shadow:none;" onclick="setSolid('ffffff')">White</button>
       <button class="swatch" style="background:#ff0000;" onclick="setSolid('ff0000')">Red</button>
       <button class="swatch" style="background:#ff6600;" onclick="setSolid('ff6600')">Orange</button>
-      <button class="swatch" style="background:#ffcc00; color:#111; text-shadow:none;" onclick="setSolid('ffcc00')">Yellow</button>
-      <button class="swatch" style="background:#00cc44;" onclick="setSolid('00cc00')">Green</button>
-      <button class="swatch" style="background:#00ccff; color:#111; text-shadow:none;" onclick="setSolid('00ccff')">Cyan</button>
-      <button class="swatch" style="background:#0044ff;" onclick="setSolid('0000ff')">Blue</button>
-      <button class="swatch" style="background:#aa00ff;" onclick="setSolid('aa00ff')">Purple</button>
+      <button class="swatch" style="background:#ffff00; color:#111; text-shadow:none;" onclick="setSolid('ffff00')">Yellow</button>
+      <button class="swatch" style="background:#00ff00; color:#111; text-shadow:none;" onclick="setSolid('00ff00')">Green</button>
+      <button class="swatch" style="background:#00ffff; color:#111; text-shadow:none;" onclick="setSolid('00ffff')">Cyan</button>
+      <button class="swatch" style="background:#0000ff;" onclick="setSolid('0000ff')">Blue</button>
+      <button class="swatch" style="background:#ff00ff;" onclick="setSolid('ff00ff')">Purple</button>
     </div>
+    <div class="custom-color-row">
+      <input type="color" id="customColor" value="#ff8800" />
+      <button class="btn-primary" onclick="setCustomSolid()">Set Custom Color</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>
+      <span>Brightness</span>
+      <span id="brightnessVal">100%</span>
+    </h2>
+    <input
+      type="range"
+      id="brightnessSlider"
+      min="5"
+      max="255"
+      value="255"
+      oninput="onBrightnessInput(this.value)"
+      onchange="sendBrightness(this.value)"
+    />
   </section>
 
   <section>
@@ -191,11 +237,19 @@ const char INDEX_HTML[] = R"rawliteral(
 
   <script>
     const BASE_URL = "";
-    const LAST_PIXEL_HEX = "ef"; // 239 (NUMPIXELS - 1)
+    const LAST_PIXEL_HEX = "ef";
     const statusEl = document.getElementById("status");
+    const sliderEl = document.getElementById("brightnessSlider");
+    const brightnessValEl = document.getElementById("brightnessVal");
+    let dimTimer = null;
 
     function stripHash(hex) {
       return hex.replace("#", "").toLowerCase();
+    }
+
+    function resetBrightnessUi() {
+      sliderEl.value = 255;
+      brightnessValEl.textContent = "100%";
     }
 
     async function sendCommand(cmd) {
@@ -210,24 +264,43 @@ const char INDEX_HTML[] = R"rawliteral(
       }
     }
 
+    function onBrightnessInput(val) {
+      const pct = Math.round((val / 255) * 100);
+      brightnessValEl.textContent = `${pct}%`;
+      clearTimeout(dimTimer);
+      dimTimer = setTimeout(() => sendBrightness(val), 150);
+    }
+
+    function sendBrightness(val) {
+      clearTimeout(dimTimer);
+      const hex = Number(val).toString(16).padStart(2, "0");
+      sendCommand(`d${hex}`);
+    }
+
     function setSolid(hex) {
+      resetBrightnessUi();
       sendCommand(`s${hex}`);
     }
 
+    function setCustomSolid() {
+      const hex = stripHash(document.getElementById("customColor").value);
+      setSolid(hex);
+    }
+
     function setGradient() {
+      resetBrightnessUi();
       const start = stripHash(document.getElementById("gradStart").value);
       const end = stripHash(document.getElementById("gradEnd").value);
-      // g[startPos][endPos][startColor][endColor]
       sendCommand(`g00${LAST_PIXEL_HEX}${start}${end}`);
     }
 
     function startFlame() {
-      // f[fuelAmount][fuelProbability][dampingAmount]
+      resetBrightnessUi();
       sendCommand("f8080c0");
     }
 
     function startAurora() {
-      // b[speed][centering][hotColor][coldColor]
+      resetBrightnessUi();
       sendCommand("b402000ff800040ff");
     }
   </script>

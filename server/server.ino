@@ -1,15 +1,5 @@
-/*
- * Web Server for controlling a color LED strip
- *
- * Circuit:
- * - WiFi shield attached
- * - LED data at pin 5 and clock at pin 6
- * 
- * Author: Mikko Reinikainen <mikko.reinikainen@iki.fi> 
- */
-
- 
 #include "device.h"
+#include "mqtt_ha.h"
 #include "visuals.h"
 #include "web_server.h"
 
@@ -17,6 +7,7 @@ void setup() {
   initVisuals();
   initDevice();
   initWebServer();
+  initMqtt();
 }
 
 void loop() {
@@ -31,5 +22,6 @@ void loop() {
   }
 
   handleWebServer();
+  handleMqtt();
   updateVisuals();
 }

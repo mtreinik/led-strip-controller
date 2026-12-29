@@ -8,6 +8,7 @@
 #include "web_server.h"
 #include "web_ui.h"
 #include "icon.h"
+#include "mqtt_ha.h"
 
 namespace {
   WiFiServer server(SERVER_PORT);
@@ -50,19 +51,34 @@ namespace {
   }
 
   void processLedCommand(uint8_t line[]) {
-    if (line[5] != '?') return;
+if (line[5] != '?') return;
 
     int pos = 6;
     uint8_t command = line[pos++];
+    uint32_t solidColor;
+
+    if (command != 'd') {
+      setStripBrightness(255);
+    }
 
     switch (command) {
+      case 'd': {
+        ledStatus = "OK: command d";
+        uint8_t brightness = getHexByte(pos, line);
+        setStripBrightness(brightness);
+        mqttNotifyBrightness(brightness);
+        break;
+      }
       case 'c':
         ledStatus = "OK: command c";
         clearStrip();
+        mqttNotifyOff();
         break;
       case 's':
         ledStatus = "OK: command s";
-        setSolidColor(getHexColor(pos, line));
+        solidColor = getHexColor(pos, line);
+        setSolidColor(solidColor);
+        mqttNotifySolid(solidColor);
         break;
       case 'p': {
         ledStatus = "OK: command p";
@@ -108,6 +124,7 @@ namespace {
         int fuelProb = getHexByte(pos, line);
         int damping = getHexByte(pos, line);
         startFire(fuelAmount, fuelProb, damping);
+        mqttNotifyEffect("Flame");
         break;
       }
       case 'b': {
@@ -117,6 +134,7 @@ namespace {
         int32_t hot = getHexColor(pos, line);
         int32_t cold = getHexColor(pos, line);
         startAurora(speed, centering, hot, cold);
+        mqttNotifyEffect("Aurora");
         break;
       }
       default:

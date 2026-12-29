@@ -102,6 +102,8 @@ namespace {
     strip.show();
   }
 
+  
+
   void updateSprite(unsigned long deltaTime) {
     for (int i = 0; i < NUMPIXELS; i++) {
       strip.setPixelColor(i, spriteBackground);
@@ -223,6 +225,7 @@ void showGradient(int startPos, int endPos, uint32_t startColor, uint32_t endCol
 }
 
 void startSprite(uint32_t background, int size, uint8_t startPos, int speed, const uint32_t* pixels) {
+  strip.setBrightness(255);
   spriteBackground = background;
   spriteSize = min(size, NUMPIXELS);
   spritePosition = (uint32_t)startPos << SUBPIXEL_SHIFT;
@@ -232,6 +235,7 @@ void startSprite(uint32_t background, int size, uint8_t startPos, int speed, con
 }
 
 void startFire(int fuelAmount, int fuelProbability, int dampingAmount) {
+  strip.setBrightness(255);
   fireFuelAmount = fuelAmount;
   fireFuelProbability = fuelProbability;
   fireDampingAmount = dampingAmount;
@@ -241,6 +245,7 @@ void startFire(int fuelAmount, int fuelProbability, int dampingAmount) {
 }
 
 void startAurora(int32_t speed, int32_t centering, int32_t colorHot, int32_t colorCold) {
+  strip.setBrightness(255);
   auroraSpeed = speed;
   auroraCentering = centering;
   auroraColorHot = colorHot;
@@ -249,4 +254,9 @@ void startAurora(int32_t speed, int32_t centering, int32_t colorHot, int32_t col
   auroraLeft = 0;
   auroraRight = 0;
   currentMode = MODE_AURORA;
+}
+
+void setStripBrightness(uint8_t brightness) {
+  strip.setBrightness(brightness);
+  strip.show();
 }

@@ -15,3 +15,4 @@ void showGradient(int startPos, int endPos, uint32_t startColor, uint32_t endCol
 void startSprite(uint32_t background, int size, uint8_t startPos, int speed, const uint32_t* pixels);
 void startFire(int fuelAmount, int fuelProbability, int dampingAmount);
 void startAurora(int32_t speed, int32_t centering, int32_t colorHot, int32_t colorCold);
+void setStripBrightness(uint8_t brightness);
