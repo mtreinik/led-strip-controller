@@ -41,7 +41,7 @@ When the microcontroller starts, it initializes the WiFi shield and the LED
 strips, then connects a WiFi router and sets up a HTTP server listening on 
 port 80.
 
-Add name and password of your WiFi router in `server/credentials.h`.
+Add name and password of your WiFi router and other credentials in `server/credentials.h`.
 
 The main loop does the following: When a HTTP client is available, it reads 
 a line from the request, processes the command and send a response to the 
@@ -62,6 +62,10 @@ void loop() {
   updateLeds();
 }
 ```
+
+### MQTT and Home Assistant
+
+The led strip can integrate with Home Assistant by using the [MQTT](https://mqtt.org/) protocol. Add your Home Assistant IP address and credentials to `server/credentials.hs` to set it up.
 
 ## Electronics
 
